@@ -1,13 +1,13 @@
 # <p align="center">🧰 Essential Hermes Skills — The Power Bundle</p>
 
 <p align="center">
-  <strong>Five production-tested skills that turn Hermes Agent into a serious workhorse.</strong><br>
-  Run any complex project. Open up any program. Debug any codebase. Search the web. Read any page.<br>
+  <strong>Six production-tested skills that turn Hermes Agent into a serious workhorse.</strong><br>
+  Run any complex project. Open up any program. Debug any codebase. Search the web. Read any page. Edit any clip.<br>
   <em>Built from real debugging sessions. Battle-tested in production.</em>
 </p>
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Skills-5_Production_Ready-2EA043?style=for-the-badge" alt="5 Production Skills"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Skills-6_Production_Ready-2EA043?style=for-the-badge" alt="6 Production Skills"></a>
   <a href="#"><img src="https://img.shields.io/badge/Agent-Hermes_Agent-FFD700?style=for-the-badge" alt="Hermes Agent"></a>
   <a href="#"><img src="https://img.shields.io/badge/Platform-Windows_%7C_Linux_%7C_macOS-0078D6?style=for-the-badge" alt="Cross-Platform"></a>
   <a href="#"><img src="https://img.shields.io/badge/Type-Essential_Workflows-8A2BE2?style=for-the-badge" alt="Essential Workflows"></a>
@@ -23,7 +23,7 @@
 ## 📑 Table of Contents
 
 - [💡 What This Bundle Is](#-what-this-bundle-is)
-- [📦 The Five Skills](#-the-five-skills)
+- [📦 The Six Skills](#-the-six-skills)
 - [🧭 Which Skill Do I Use When?](#-which-skill-do-i-use-when)
 - [⚙️ How They Work Together](#️-how-they-work-together)
 - [🚀 Quick Start](#-quick-start)
@@ -35,13 +35,14 @@
 
 ## 💡 What This Bundle Is
 
-A curated collection of **five essential Hermes Agent skills** — the kind of tools you reach for every single day:
+A curated collection of **six essential Hermes Agent skills** — the kind of tools you reach for every single day:
 
 - **Execute** complex multi-phase projects without losing the thread
 - **Reverse** — open up any program, find out why it breaks, and check whether it's safe
 - **Debug** unfamiliar codebases with discipline, not chaos
 - **Search** the web with a tiered fallback chain that never dead-ends
 - **Extract** content from any page — even JavaScript-heavy SPAs
+- **Edit** — trim, cut, merge, and annotate any screen-capture clip with ffmpeg
 
 Each skill is **self-contained**, **production-tested**, and documented with its own README. Drop any of them into any Hermes profile and it just works.
 
@@ -49,7 +50,7 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 
 ---
 
-## 📦 The Five Skills
+## 📦 The Six Skills
 
 ### 1. 🏗️ `complex-project-workflow` — The Master Project Engine
 
@@ -126,6 +127,22 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 
 ---
 
+### 6. 🎬 `clip-editing` — Trim, Cut, Merge & Annotate Screen-Capture Clips
+
+**What it is:** An ffmpeg-based video-editing skill for screen-capture clips — probe → review frames → trim/cut/merge/concat/overlay/speed, with **built-in vision verification** before the agent ever delivers a clip.
+
+**Why it's useful:**
+- **Vision-verified workflow** — `frames.py` extracts frames so the agent can SEE the clip and pick precise trim/cut points; the same check is the final gate before delivery (never deliver an unverified clip)
+- **Lossless fast path** — `concat.py` joins same-codec clips with `-c copy` (stream copy, near-instant, zero quality loss) and auto-falls back to a scale-normalizing re-encode on any mismatch — never a silent 0-byte file
+- **Full edit toolkit** — trim (start/end junk), cut (middle segment), merge, concat, text overlay, speed up/down — 8 scripts, Python 3 stdlib only
+- **Correct drawtext escaping** — handles Windows font paths, colons, percent signs, quotes in overlays (verified pixel-identical to a reference render)
+- **Fully portable & standalone** — no hardcoded paths, works from any CWD; copy the folder to any profile or machine (Python + ffmpeg only)
+- **Hardened with real-world quirks** — UTF-8 BOM lists, CRLF, paths with spaces and apostrophes, `outpoint` directives, typo'd output directories
+
+**Trigger phrases:** *"trim the clip" · "cut out the middle" · "merge the takes" · "add text to the clip" · "edit the clip" · "check/verify this clip"* — any screen-capture / demo-clip / marketing-clip editing task
+
+---
+
 ## 🧭 Which Skill Do I Use When?
 
 | Situation | Skill |
@@ -135,6 +152,7 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 | "Audit this unfamiliar codebase for bugs" | 🔧 `app-debug-workflow` |
 | "Search for / look up / find out X" | 🔎 `web_search` |
 | "Read / summarize this URL" | 🌐 `web_extract` |
+| "Edit this clip / trim / cut / merge / add text" | 🎬 `clip-editing` |
 | Research project needing both search + extraction | 🔎 `web_search` → 🌐 `web_extract` |
 | Project with a research phase | 🏗️ `complex-project-workflow` (Recon phase) |
 | A code project that also involves closed-source or suspicious binaries | 🏗️ `complex-project-workflow` → 🕵️ `reverse-skill` |
@@ -169,7 +187,8 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 - **`web_search` + `web_extract`** power the **research** phases (find → read)
 - **`app-debug-workflow`** powers the **execute** phase when the project is a code audit/fix
 - **`reverse-skill`** is the **"what is this thing really doing?" specialist** — when the project hits a closed-source binary, a suspicious file, a crashing app, or a security audit, it opens the black box; it also feeds findings back into `complex-project-workflow`'s research phase
-- All five share one principle: **hard rules, enforced systems, no drift**
+- **`clip-editing`** is the **media/demo specialist** — it polishes the screen-capture clips for marketing, walkthroughs, and delivery (trim → verify → publish); it pairs naturally with `complex-project-workflow`'s assemble phase and `open-source-project-launch`'s demo clips
+- All six share one principle: **hard rules, enforced systems, no drift**
 
 ---
 
@@ -185,6 +204,7 @@ cp -r complex-project-workflow ~/.hermes/skills/software-development/
 cp -r app-debug-workflow ~/.hermes/skills/software-development/
 cp -r web_search ~/.hermes/skills/web/
 cp -r web_extract ~/.hermes/skills/web/
+cp -r clip-editing ~/.hermes/skills/media/           # media category (create if missing)
 
 # reverse-skill — Option A: whole pack as one folder (recommended)
 cp -r reverse-skill/skills ~/.hermes/skills/reverse-skill/            # router + 40 modules + 41 CTF sub-skills + master, all in one folder
@@ -199,10 +219,11 @@ cp -r reverse-skill/skills ~/.hermes/skills/reverse-skill/            # router +
 | `app-debug-workflow` | None — works out of the box |
 | `web_search` | API keys in profile `.env` (`DEEPSEEK_API_KEY`, `TAVILY_API_KEY`, `TINYFISH_API_KEY`) + optional `pip install duckduckgo-search` |
 | `web_extract` | `pip install trafilatura` (optional but recommended) |
+| `clip-editing` | Requires **ffmpeg/ffprobe** on PATH (or `FFMPEG_PATH`/`FFPROBE_PATH` env vars) — Python 3 stdlib only, no pip deps |
 
 ### Verify
 
-Trigger each skill with its phrase — e.g. ask the agent to *"run this as a master workflow"* (complex-project-workflow), *"this app won't open"* (reverse-skill), *"audit this codebase"* (app-debug-workflow), *"search for X"* (web_search), or *"read this URL"* (web_extract).
+Trigger each skill with its phrase — e.g. ask the agent to *"run this as a master workflow"* (complex-project-workflow), *"this app won't open"* (reverse-skill), *"audit this codebase"* (app-debug-workflow), *"search for X"* (web_search), *"read this URL"* (web_extract), or *"edit this clip"* (clip-editing).
 
 ---
 
@@ -244,13 +265,17 @@ essential-hermes-skills/
 └── web_extract/                 ← tiered web-content extraction
     ├── SKILL.md
     └── README.md
+clip-editing/                  ← ffmpeg screen-capture clip editing (trim/cut/merge/concat/overlay/speed)
+    ├── SKILL.md
+    ├── README.md
+    └── scripts/                ← common.py, probe, frames, trim, cut, merge, concat, overlay_text, speed
 ```
 
 ---
 
 ## 🔍 Search Keywords
 
-`Essential Hermes Skills` · `Hermes skills bundle` · `Hermes Agent skills` · `complex project workflow` · `master workflow agent` · `reverse-skill Hermes` · `reverse engineering skills` · `APK reverse Hermes` · `malware analysis skill` · `security skills Hermes` · `pentest skills agent` · `codebase audit skill` · `debug workflow agent` · `web search skill` · `tiered web search` · `web extraction skill` · `read any URL agent` · `Hermes agent skills pack` · `AI agent workflows` · `agentic debugging` · `production Hermes skills` · `Hermes skill collection` · `multi-phase project agent` · `duck-council audit`
+`Essential Hermes Skills` · `Hermes skills bundle` · `Hermes Agent skills` · `complex project workflow` · `master workflow agent` · `reverse-skill Hermes` · `reverse engineering skills` · `APK reverse Hermes` · `malware analysis skill` · `security skills Hermes` · `pentest skills agent` · `codebase audit skill` · `debug workflow agent` · `web search skill` · `tiered web search` · `web extraction skill` · `read any URL agent` · `clip editing skill` · `ffmpeg clip editing` · `trim cut merge video` · `screen capture editing` · `demo clip editing` · `Hermes agent skills pack` · `AI agent workflows` · `agentic debugging` · `production Hermes skills` · `Hermes skill collection` · `multi-phase project agent` · `duck-council audit`
 
 ---
 
@@ -263,6 +288,6 @@ essential-hermes-skills/
 ---
 
 <p align="center">
-  <strong>Essential Hermes Skills — run it, open it, debug it, search it, read it. Every day.</strong><br>
+  <strong>Essential Hermes Skills — run it, open it, debug it, search it, read it, edit it. Every day.</strong><br>
   <sub>Hard rules. Enforced systems. No drift. 🧰</sub>
 </p>
