@@ -1,13 +1,13 @@
 # <p align="center">🧰 Essential Hermes Skills — The Power Bundle</p>
 
 <p align="center">
-  <strong>Six production-tested skills that turn Hermes Agent into a serious workhorse.</strong><br>
-  Run any complex project. Open up any program. Debug any codebase. Search the web. Read any page. Edit any clip.<br>
+  <strong>Seven production-tested skills that turn Hermes Agent into a serious workhorse.</strong><br>
+  Run any complex project. Open up any program. Debug any codebase. Search the web. Read any page. Edit any clip. Clip any video URL.<br>
   <em>Built from real debugging sessions. Battle-tested in production.</em>
 </p>
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Skills-6_Production_Ready-2EA043?style=for-the-badge" alt="6 Production Skills"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Skills-7_Production_Ready-2EA043?style=for-the-badge" alt="7 Production Skills"></a>
   <a href="#"><img src="https://img.shields.io/badge/Agent-Hermes_Agent-FFD700?style=for-the-badge" alt="Hermes Agent"></a>
   <a href="#"><img src="https://img.shields.io/badge/Platform-Windows_%7C_Linux_%7C_macOS-0078D6?style=for-the-badge" alt="Cross-Platform"></a>
   <a href="#"><img src="https://img.shields.io/badge/Type-Essential_Workflows-8A2BE2?style=for-the-badge" alt="Essential Workflows"></a>
@@ -23,7 +23,7 @@
 ## 📑 Table of Contents
 
 - [💡 What This Bundle Is](#-what-this-bundle-is)
-- [📦 The Six Skills](#-the-six-skills)
+- [📦 The Seven Skills](#-the-seven-skills)
 - [🧭 Which Skill Do I Use When?](#-which-skill-do-i-use-when)
 - [⚙️ How They Work Together](#️-how-they-work-together)
 - [🚀 Quick Start](#-quick-start)
@@ -35,7 +35,7 @@
 
 ## 💡 What This Bundle Is
 
-A curated collection of **six essential Hermes Agent skills** — the kind of tools you reach for every single day:
+A curated collection of **seven essential Hermes Agent skills** — the kind of tools you reach for every single day:
 
 - **Execute** complex multi-phase projects without losing the thread
 - **Reverse** — open up any program, find out why it breaks, and check whether it's safe
@@ -43,6 +43,7 @@ A curated collection of **six essential Hermes Agent skills** — the kind of to
 - **Search** the web with a tiered fallback chain that never dead-ends
 - **Extract** content from any page — even JavaScript-heavy SPAs
 - **Edit** — trim, cut, merge, and annotate any screen-capture clip with ffmpeg
+- **Clip** — turn any video URL into a frame-accurate HD clip + transcript (and rip songs as standalone audio)
 
 Each skill is **self-contained**, **production-tested**, and documented with its own README. Drop any of them into any Hermes profile and it just works.
 
@@ -50,7 +51,7 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 
 ---
 
-## 📦 The Six Skills
+## 📦 The Seven Skills
 
 ### 1. 🏗️ `complex-project-workflow` — The Master Project Engine
 
@@ -143,6 +144,23 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 
 ---
 
+### 7. 🎬 `media-clipper` — Clip Any Video URL (YouTube, Instagram, X, TikTok…)
+
+**What it is:** A source-agnostic video clipping skill — paste a video URL (YouTube, Vimeo, X, Instagram, TikTok, Twitch, Facebook — 1731+ sites via bundled yt-dlp) + start/end timestamps, and get a **frame-accurate HD clip** (MP4), a **plain-text transcript**, and (via agent sub-agents) **best quotes, a hook, and an X caption**. No site is special-cased: the same pipeline works for every link.
+
+**Why it's useful:**
+- **🌐 Source-agnostic** — yt-dlp handles 1731+ sites. One URL, one pipeline, no special cases.
+- **🎯 Frame-accurate cuts** — `-ss` after `-i` + re-encode (`libx264 -crf 18`) means the clip starts exactly where you asked, no keyframe snapping.
+- **📝 Built-in transcription** — faster-whisper (CPU int8) writes a clean, timestamp-free transcript.
+- **🎵 Audio-only mode** — `--audio-only` rips a full song (`.m4a`) or a time-ranged segment straight from a music video — no video stream, standalone music file.
+- **🔄 One-shot pipeline** — `pipeline.py` chains download → cut → transcribe and auto-removes the large source download (keeps the clip + transcript).
+- **🤖 Sub-agent content** — explicit `delegate_task` prompts turn the transcript into verbatim quotes, a hook, and a ready-to-post X caption.
+- **🛡️ Clean failures** — every error is a readable `ERROR: <message>` + exit 1, never a raw Python traceback.
+
+**Trigger phrases:** any video URL + timestamps — *"clip this video" · "download this segment" · "get a clip from this YouTube" · "extract the audio from this music video" · "rip this song from YouTube" · "clip this Twitter video" · "transcribe this clip"* — any URL-to-clip workflow
+
+---
+
 ## 🧭 Which Skill Do I Use When?
 
 | Situation | Skill |
@@ -153,6 +171,7 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 | "Search for / look up / find out X" | 🔎 `web_search` |
 | "Read / summarize this URL" | 🌐 `web_extract` |
 | "Edit this clip / trim / cut / merge / add text" | 🎬 `clip-editing` |
+| "Clip this video URL / download this segment / rip the audio" | 🎬 `media-clipper` |
 | Research project needing both search + extraction | 🔎 `web_search` → 🌐 `web_extract` |
 | Project with a research phase | 🏗️ `complex-project-workflow` (Recon phase) |
 | A code project that also involves closed-source or suspicious binaries | 🏗️ `complex-project-workflow` → 🕵️ `reverse-skill` |
@@ -188,7 +207,8 @@ Each skill is **self-contained**, **production-tested**, and documented with its
 - **`app-debug-workflow`** powers the **execute** phase when the project is a code audit/fix
 - **`reverse-skill`** is the **"what is this thing really doing?" specialist** — when the project hits a closed-source binary, a suspicious file, a crashing app, or a security audit, it opens the black box; it also feeds findings back into `complex-project-workflow`'s research phase
 - **`clip-editing`** is the **media/demo specialist** — it polishes the screen-capture clips for marketing, walkthroughs, and delivery (trim → verify → publish); it pairs naturally with `complex-project-workflow`'s assemble phase and `open-source-project-launch`'s demo clips
-- All six share one principle: **hard rules, enforced systems, no drift**
+- **`media-clipper`** is the **URL-to-clip specialist** — it grabs a source-agnostic clip (YouTube, Instagram, X, TikTok…) and its transcript from any URL, ready for social posting; it hands off to `clip-editing` when the grabbed clip needs polishing, and pairs with `web_search` for researching the source
+- All seven share one principle: **hard rules, enforced systems, no drift**
 
 ---
 
@@ -205,6 +225,7 @@ cp -r app-debug-workflow ~/.hermes/skills/software-development/
 cp -r web_search ~/.hermes/skills/web/
 cp -r web_extract ~/.hermes/skills/web/
 cp -r clip-editing ~/.hermes/skills/media/           # media category (create if missing)
+cp -r media-clipper ~/.hermes/skills/media/          # media category (bundled yt-dlp inside)
 
 # reverse-skill — Option A: whole pack as one folder (recommended)
 cp -r reverse-skill/skills ~/.hermes/skills/reverse-skill/            # router + 40 modules + 41 CTF sub-skills + master, all in one folder
@@ -220,10 +241,11 @@ cp -r reverse-skill/skills ~/.hermes/skills/reverse-skill/            # router +
 | `web_search` | API keys in profile `.env` (`DEEPSEEK_API_KEY`, `TAVILY_API_KEY`, `TINYFISH_API_KEY`) + optional `pip install duckduckgo-search` |
 | `web_extract` | `pip install trafilatura` (optional but recommended) |
 | `clip-editing` | Requires **ffmpeg/ffprobe** on PATH (or `FFMPEG_PATH`/`FFPROBE_PATH` env vars) — Python 3 stdlib only, no pip deps |
+| `media-clipper` | Requires **ffmpeg/ffprobe** on PATH + `pip install faster-whisper` (for transcription); bundled yt-dlp inside the skill — no extra install |
 
 ### Verify
 
-Trigger each skill with its phrase — e.g. ask the agent to *"run this as a master workflow"* (complex-project-workflow), *"this app won't open"* (reverse-skill), *"audit this codebase"* (app-debug-workflow), *"search for X"* (web_search), *"read this URL"* (web_extract), or *"edit this clip"* (clip-editing).
+Trigger each skill with its phrase — e.g. ask the agent to *"run this as a master workflow"* (complex-project-workflow), *"this app won't open"* (reverse-skill), *"audit this codebase"* (app-debug-workflow), *"search for X"* (web_search), *"read this URL"* (web_extract), *"edit this clip"* (clip-editing), or *"clip this video URL"* (media-clipper).
 
 ---
 
@@ -269,13 +291,19 @@ clip-editing/                  ← ffmpeg screen-capture clip editing (trim/cut/
     ├── SKILL.md
     ├── README.md
     └── scripts/                ← common.py, probe, frames, trim, cut, merge, concat, overlay_text, speed
+media-clipper/                  ← source-agnostic URL-to-clip (download → cut → transcribe → analyze)
+    ├── SKILL.md
+    ├── README.md
+    ├── scripts/                ← common.py, download, clip, transcribe, pipeline
+    └── bin/
+        └── yt-dlp              ← bundled (1731+ sites)
 ```
 
 ---
 
 ## 🔍 Search Keywords
 
-`Essential Hermes Skills` · `Hermes skills bundle` · `Hermes Agent skills` · `complex project workflow` · `master workflow agent` · `reverse-skill Hermes` · `reverse engineering skills` · `APK reverse Hermes` · `malware analysis skill` · `security skills Hermes` · `pentest skills agent` · `codebase audit skill` · `debug workflow agent` · `web search skill` · `tiered web search` · `web extraction skill` · `read any URL agent` · `clip editing skill` · `ffmpeg clip editing` · `trim cut merge video` · `screen capture editing` · `demo clip editing` · `Hermes agent skills pack` · `AI agent workflows` · `agentic debugging` · `production Hermes skills` · `Hermes skill collection` · `multi-phase project agent` · `duck-council audit`
+`Essential Hermes Skills` · `Hermes skills bundle` · `Hermes Agent skills` · `complex project workflow` · `master workflow agent` · `reverse-skill Hermes` · `reverse engineering skills` · `APK reverse Hermes` · `malware analysis skill` · `security skills Hermes` · `pentest skills agent` · `codebase audit skill` · `debug workflow agent` · `web search skill` · `tiered web search` · `web extraction skill` · `read any URL agent` · `clip editing skill` · `ffmpeg clip editing` · `trim cut merge video` · `screen capture editing` · `demo clip editing` · `media clipper skill` · `video clipping skill` · `YouTube clip download` · `yt-dlp skill` · `transcribe video clip` · `video URL to clip` · `rip song from video` · `audio extraction skill` · `Hermes agent skills pack` · `AI agent workflows` · `agentic debugging` · `production Hermes skills` · `Hermes skill collection` · `multi-phase project agent` · `duck-council audit`
 
 ---
 
@@ -288,6 +316,6 @@ clip-editing/                  ← ffmpeg screen-capture clip editing (trim/cut/
 ---
 
 <p align="center">
-  <strong>Essential Hermes Skills — run it, open it, debug it, search it, read it, edit it. Every day.</strong><br>
+  <strong>Essential Hermes Skills — run it, open it, debug it, search it, read it, edit it, clip it. Every day.</strong><br>
   <sub>Hard rules. Enforced systems. No drift. 🧰</sub>
 </p>
