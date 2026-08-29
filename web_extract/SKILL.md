@@ -1,11 +1,11 @@
 ---
 name: web_extract
-description: "general web content extraction: Jina Reader first (except X.com), trafilatura fallback (best for X.com), headless browser last resort. Use when asked to read/extract/fetch a URL's content."
-version: 2.1.0
+description: "general web content extraction: Jina Reader first (except X.com), trafilatura fallback (best for X.com), Firecrawl keyless for X comments/grok/JS-heavy, headless browser last resort. Use when asked to read/extract/fetch a URL's content."
+version: 2.2.0
 author: Ringo/MilkyWay008
 metadata:
   hermes:
-    tags: [web, extract, jina, trafilatura, url, fetch, read]
+    tags: [web, extract, jina, trafilatura, firecrawl, url, fetch, read]
     related_skills: [search-this, web-interaction]
 ---
 
@@ -18,7 +18,8 @@ metadata:
 ```
 Step 1: Jina Reader (r.jina.ai)   ← ALWAYS try first — EXCEPT x.com URLs
 Step 2: trafilatura (Python)      ← when Jina fails/blocked; ALSO always used for x.com
-Step 3: Headless browser          ← final fallback when both above fail
+Step 3: Firecrawl keyless         ← when Jina + trafilatura both fail, OR for X comments/engagement, OR grok/JS-heavy; skip if daily credits spent or reddit.com
+Step 4: Headless browser          ← final catch-all when all above fail
 ```
 
 ---
@@ -27,14 +28,16 @@ Step 3: Headless browser          ← final fallback when both above fail
 
 | Site / Situation | Best tool |
 |------------------|-----------|
-| **X.com / Twitter** | **trafilatura FIRST** (Jina is frequently DDoS-blocked on x.com; trafilatura gets the raw HTML with the post text) |
-| **JS-heavy sites** (grok.com, SPA apps, forums, dashboards) | **Jina Reader** (renders JS; trafilatura's static parse only gets the `<title>`) |
+| **X.com / Twitter** | **trafilatura FIRST** (Jina is frequently DDoS-blocked on x.com; trafilatura gets the raw HTML with the post text). If you need **comments / likes / RTs / engagement** → Firecrawl (only tool that gets thread context; 30 credits each) |
+| **JS-heavy sites** (grok.com, SPA apps, forums, dashboards) | **Jina Reader** (renders JS; trafilatura's static parse only gets the `<title>`). For grok.com/share → Jina with `X-With-Shadow-DOM: true` header, or Firecrawl with `waitFor:5000` |
 | **Normal article / blog / docs page** | Jina Reader (fast, clean markdown) |
 | **Jina returns error/blocked/empty** | trafilatura next |
-| **trafilatura returns nothing / title-only** | browser last |
-| **Login-gated content** | browser only (both Jina + trafilatura fail behind auth) |
+| **trafilatura returns nothing / title-only** | Firecrawl next (skip if daily credits spent or reddit.com) |
+| **Both Jina + trafilatura fail** | Firecrawl next, then browser |
+| **Login-gated content** | browser only (Jina + trafilatura + Firecrawl all fail behind auth) |
+| **Reddit.com** | skip Firecrawl entirely (hard-blocked: `"we do not support this site"`) → browser |
 
-**The complementarity rule:** Jina is best for JS-heavy pages; trafilatura is best for X.com and anything Jina can't open — and things trafilatura can't open, Jina usually can. They cover each other's blind spots. Only when BOTH fail do you go to the browser.
+**The complementarity rule:** Jina is best for JS-heavy pages; trafilatura is best for X.com and anything Jina can't open — and things trafilatura can't open, Jina usually can. They cover each other's blind spots. Firecrawl adds two things neither has: **X thread context (comments/engagement)** and **reliable grok.com/share reads**. Only when ALL of these fail do you go to the browser.
 
 ---
 
@@ -101,15 +104,69 @@ python -c "import trafilatura; print(trafilatura.extract(trafilatura.fetch_url('
 ### Practical tips
 
 - **X.com:** trafilatura works great — the post text is in the raw HTML. This is the FIRST choice for x.com.
-- **JS-heavy pages:** trafilatura often returns only the `<title>` (e.g. grok.com gave 71 chars = title only while the page was 468K). If extracted text is suspiciously short or title-only → the page is JS-rendered → use Jina (Method 1) or browser (Method 3).
+- **JS-heavy pages:** trafilatura often returns only the `<title>` (e.g. grok.com gave 71 chars = title only while the page was 468K). If extracted text is suspiciously short or title-only → the page is JS-rendered → use Jina (Method 1), Firecrawl (Method 3), or browser (Method 4).
 - **When Jina is blocked:** trafilatura is the immediate fallback.
 - **`trafilatura.exe` CLI is a broken trampoline** — ALWAYS use the Python API above, never the .exe.
 
 ---
 
-## Method 3 — Headless Browser (final fallback)
+## Method 3 — Firecrawl Keyless (when Jina + trafilatura both fail, or for X comments / grok)
 
-If both Jina and trafilatura fail (login-gated, captcha, exotic JS, empty):
+**What it is:** Firecrawl's keyless tier — Search / Scrape / Parse against the production Firecrawl Cloud API with **no API key, no signup**. Works unauthenticated. **Free but metered by credits:** normal page scrapes ≈ 1 credit each; **X.com scrapes = 30 credits** (heavy postprocessor); keyless daily pool ≈ ~100 credits (unpublished). Once spent → **~24h lockout of ALL endpoints** (scrape + search).
+
+**When to use Firecrawl (and when to skip):**
+
+| Use it when... | Skip it when... |
+|----------------|----------------|
+| Jina + trafilatura both fail/return nothing | Daily credit pool likely spent (skip → browser) |
+| You need **X comments / likes / RTs / thread context** (only tool that provides it) | URL is **reddit.com** (hard-blocked) |
+| **grok.com/share** link (alternative to Jina's shadow-DOM header path) | A free tool already succeeded (don't burn credits) |
+| JS-heavy page that Jina couldn't render | More than ~2-3 X scrapes already done today (30 credits each) |
+
+### Scrape a URL (keyless)
+
+```bash
+curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"TARGET_URL"}'
+```
+
+Returns `{ success, data: { markdown, metadata, ... } }` with `creditsUsed` in the response.
+
+### Site-specific options
+
+- **grok.com/share (and slow/JS-heavy pages):** add `"waitFor": 5000` to the JSON body (5s) — without it, Firecrawl returns only the page shell.
+- **X.com:** Firecrawl auto-detects X and applies its `x-twitter` postprocessor — you get post text + author + likes/RTs **+ top comments**. Costs 30 credits.
+- **JSON output:** add `"formats": ["markdown"]` (default) or `"formats": ["json"]` for structured data.
+
+### Search (keyless)
+
+```bash
+curl -s -X POST "https://api.firecrawl.dev/v2/search" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"YOUR_QUERY"}'
+```
+
+Returns LLM-friendly, excerpt-ranked results (their 94.7% SimpleQA claim, self-run). Shares the same credit pool as scrape — don't spend the daily pool on search when TinyFish/Tavily are free/cheaper.
+
+### Credit budget guard (HARD RULE)
+
+- **Track Firecrawl usage this session.** The keyless daily pool is roughly ~100 credits (unpublished). X scrapes at 30 credits each mean **~3 X scrapes/day max** before the ~24h lockout.
+- **Once the pool is likely spent (2-3 X scrapes, or a `429`/`retry_after` error), STOP using Firecrawl for the rest of the session** → fall through to browser (Step 4). Never hammer a `429` — the lockout is ~24h.
+- **Check the `creditsUsed` field** in each response to track burn.
+
+### Detecting failure
+
+- **HTTP 429 with `retry_after_seconds` (e.g. 86358 ≈ 24h)** → daily pool exhausted → browser, and don't retry Firecrawl today.
+- **`"success": false` with an error message** (e.g. Reddit: `"we do not support this site"`) → unsupported site → browser.
+- **`"success": true` but EMPTY content** → Firecrawl silently returns success on dead X posts → verify output is non-empty; if empty → browser.
+- **Redirects/403** → browser.
+
+---
+
+## Method 4 — Headless Browser (final catch-all)
+
+If Jina, trafilatura, AND Firecrawl all fail (login-gated, captcha, exotic JS, empty, credits exhausted):
 
 ```python
 browser_navigate(url)   # then read the returned snapshot
@@ -118,7 +175,7 @@ browser_snapshot()      # full accessibility tree if needed
 
 - Always works for rendered content (it executes JS)
 - Captures the accessibility tree — good enough for reading post text, comments, etc.
-- Slower than the other two; use only when they fail.
+- Slower than the other three; use only when they fail.
 
 ---
 
@@ -149,16 +206,19 @@ For the agent to **automatically use this skill instead of the built-in `web_ext
 
 ```markdown
 ## Web Extract
-When performing a web extract, use the `web_extract` skill `skill_view(name='web_extract')` instead of the built-in web_extract tool, unless the user explicitly requests the built-in tool. Native `web_extract` requires an API-key backend (firecrawl/tavily/exa/parallel) unless the web-native plugin is present. When uncertain, load the extraction skill and follow its 3-tier fallback:
+When performing a web extract, use the `web_extract` skill `skill_view(name='web_extract')` instead of the built-in web_extract tool, unless the user explicitly requests the built-in tool. Native `web_extract` requires an API-key backend (firecrawl/tavily/exa/parallel) unless the web-native plugin is present. When uncertain, load the extraction skill and follow its 4-tier fallback:
 
 1. **Jina Reader first** (except X.com): `curl -sL "https://r.jina.ai/https://<URL>"`
    - Best for JS-heavy pages (grok.com, SPA apps, forums).
 2. **trafilatura** when Jina fails/blocked — and ALWAYS first for X.com:
    `python -c "import trafilatura; print(trafilatura.extract(trafilatura.fetch_url('<URL>')))"`
    - Best for X.com and raw-HTML pages; bundled in the internal venv, no install.
-3. **Headless browser** as last resort: `browser_navigate("<URL>")` then read the snapshot.
+3. **Firecrawl keyless** when both above fail, or for X comments/engagement, or grok/JS-heavy:
+   `curl -s -X POST "https://api.firecrawl.dev/v2/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>"}'`
+   - Skip if daily credits spent or reddit.com (hard-blocked).
+4. **Headless browser** as last resort: `browser_navigate("<URL>")` then read the snapshot.
 
-**Complementarity rule:** Jina is best for JS-heavy; trafilatura is best for X.com and anything Jina can't open — and things trafilatura can't open, Jina usually can.
+**Complementarity rule:** Jina best for JS-heavy; trafilatura best for X.com; Firecrawl adds X thread context + grok reads. Only when ALL fail do you go to the browser.
 ```
 
 > 💡 On a fresh install, you can simply tell your agent: *"Set up the web_extract skill: add the SOUL.md rule for me."* The agent will handle the rest (backups included).
@@ -169,7 +229,7 @@ When performing a web extract, use the `web_extract` skill `skill_view(name='web
 curl -sL "https://r.jina.ai/https://example.com"
 ```
 
-Expect clean markdown back (`Title:` / `URL Source:` / `Markdown Content:`). Or give the agent a URL and ask it to *read / extract / summarize* the page — it should load the skill and follow the 3-tier fallback.
+Expect clean markdown back (`Title:` / `URL Source:` / `Markdown Content:`). Or give the agent a URL and ask it to *read / extract / summarize* the page — it should load the skill and follow the 4-tier fallback.
 
 ---
 
@@ -180,8 +240,12 @@ Expect clean markdown back (`Title:` / `URL Source:` / `Markdown Content:`). Or 
 | YouTube always 403 on Jina | Browser (or youtube-content skill) |
 | X.com Jina DDoS block (usually < 24h) | trafilatura (works!) |
 | JS-only pages: trafilatura gets title only | Jina Reader (renders JS) |
+| X thread context (comments/engagement) | Firecrawl keyless (30 credits per X scrape) |
+| Firecrawl keyless daily pool (~100 credits) | Budget guard → browser; or free signup = 1,000 credits/month |
+| Firecrawl hard-blocks Reddit | Skip Firecrawl → browser |
+| Firecrawl silent success on dead X posts | Verify non-empty output → browser |
 | Login-gated pages | Browser only |
-| Binary files (PDF, images) | Not supported by Jina/trafilatura; use pdf skill or download |
+| Binary files (PDF, images) | Not supported by Jina/trafilatura/Firecrawl; use pdf skill or download |
 
 ---
 
